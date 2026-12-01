@@ -43,6 +43,7 @@ public class NewProductServlet extends HttpServlet {
 		long productTypeId = Long.valueOf(request.getParameter("product-type-id"));
 		long brandId = Long.valueOf(request.getParameter("brand-id"));
 		
+		if(flavour == null || flavour.isBlank()) flavour = "-";
 		
         ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
