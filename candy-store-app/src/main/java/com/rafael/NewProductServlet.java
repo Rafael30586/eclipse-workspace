@@ -70,5 +70,46 @@ public class NewProductServlet extends HttpServlet {
 		}
 		
 	}
+	
+	public void doDelete(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		
+		Integer definitive = Integer.valueOf(request.getParameter("definitive"));
+		Long productId = Long.valueOf(request.getParameter("product-id"));
+		
+		if((definitive != 0 && definitive != 1) || definitive == null || productId == null) {
+			return;
+		}
+		
+		ServletContext context = request.getServletContext();
+		Connection connection = (Connection)context.getAttribute("dbConnection");
+		
+		String deleteProductString = "";
+		PreparedStatement preparedStatement;
+		
+		if(definitive == 0) {
+			deleteProductString = "UPDATE products SET standing = False WHERE id = ?";
+		}
+
+		if(definitive == 1) {
+			deleteProductString = "DELETE FROM products WHERE id = ?";
+		}
+		
+		try {
+			connection.setAutoCommit(true);
+			preparedStatement = connection.prepareStatement(deleteProductString);
+			preparedStatement.setLong(1, productId);
+			preparedStatement.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
 
 }

@@ -62,5 +62,46 @@ public class NewBrandServlet extends HttpServlet {
 			e.printStackTrace();
 		}
 	}
+	
+	public void doDelete(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		
+		Integer definitive = Integer.valueOf(request.getParameter("definitive"));
+		Long brandId = Long.valueOf(request.getParameter("brand-id"));
+		
+		if((definitive != 0 && definitive != 1) || definitive == null || brandId == null) {
+			return;
+		}
+		
+		ServletContext context = request.getServletContext();
+		Connection connection = (Connection)context.getAttribute("dbConnection");
+		
+		String deleteBrandString = "";
+		PreparedStatement preparedStatement;
+		
+		if(definitive == 0) {
+			deleteBrandString = "UPDATE brands SET standing = False WHERE id = ?";
+		}
+
+		if(definitive == 1) {
+			deleteBrandString = "DELETE FROM brands WHERE id = ?";
+		}
+		
+		try {
+			connection.setAutoCommit(true);
+			preparedStatement = connection.prepareStatement(deleteBrandString);
+			preparedStatement.setLong(1, brandId);
+			preparedStatement.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
 
 }
