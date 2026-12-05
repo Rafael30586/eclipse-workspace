@@ -103,5 +103,37 @@ public class NewBrandServlet extends HttpServlet {
 			e.printStackTrace();
 		}
 	}
+	
+	public void doPut(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		
+		Long brandId = Long.valueOf(request.getParameter("brand-id"));
+		String newName = request.getParameter("new-name");
+		
+		ServletContext context = request.getServletContext();
+		Connection connection = (Connection)context.getAttribute("dbConnection");
+		
+		String editBrandString = "UPDATE brands SET brand_name = ? WHERE id = ?";
+		
+		try {
+			PreparedStatement preparedStatement = connection.prepareStatement(editBrandString);
+			connection.setAutoCommit(true);
+			
+			preparedStatement.setString(1, newName);
+			preparedStatement.setLong(2, brandId);
+			preparedStatement.executeUpdate();
+		} catch (SQLException e) {
+			
+			e.printStackTrace();
+		}
+		
+	}
 
 }
