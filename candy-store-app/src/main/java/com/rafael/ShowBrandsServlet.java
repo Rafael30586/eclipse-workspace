@@ -32,7 +32,7 @@ public class ShowBrandsServlet extends HttpServlet {
 	            "GET, POST, PUT, DELETE, OPTIONS"
 	        );
 		
-		
+		String nameFragment = request.getParameter("name-fragment");
 		
 		ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
@@ -43,7 +43,13 @@ public class ShowBrandsServlet extends HttpServlet {
 		String getAllBrandsString = "";
 		
 		if(standing) {
-			getAllBrandsString = "SELECT * FROM brands WHERE standing = True";
+			if(nameFragment==null) {
+				getAllBrandsString = "SELECT * FROM brands WHERE standing = True";
+			}
+			if(nameFragment!=null) {
+				getAllBrandsString = "SELECT * FROM brands WHERE standing = True AND brand_name LIKE ?";
+			}
+			
 		}else if(!standing) {
 			getAllBrandsString = "SELECT * FROM brands WHERE standing = False";
 		}else if(standing == null){
@@ -56,6 +62,9 @@ public class ShowBrandsServlet extends HttpServlet {
 			connection.setAutoCommit(true);
 			
 			PreparedStatement preparedStatement = connection.prepareStatement(getAllBrandsString);
+		    if(nameFragment!=null && standing) {
+		    	preparedStatement.setString(1, nameFragment+"%");
+		    }
 			ResultSet allBrandsResultSet = preparedStatement.executeQuery();
 			
 			// allBrandsResultSet.next();
