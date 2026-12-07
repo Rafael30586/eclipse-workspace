@@ -135,5 +135,17 @@ public class NewBrandServlet extends HttpServlet {
 		}
 		
 	}
+	
+	public void doOptions(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		doPut(request,response);
+	}
 
 }

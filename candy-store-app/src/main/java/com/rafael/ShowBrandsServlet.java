@@ -33,11 +33,23 @@ public class ShowBrandsServlet extends HttpServlet {
 	        );
 		
 		
+		
 		ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
 		
+		// Integer standing = Integer.valueOf(request.getParameter("standing"));
 		
-		String getAllBrandsString = "SELECT * FROM brands";
+		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		String getAllBrandsString = "";
+		
+		if(standing) {
+			getAllBrandsString = "SELECT * FROM brands WHERE standing = True";
+		}else if(!standing) {
+			getAllBrandsString = "SELECT * FROM brands WHERE standing = False";
+		}else if(standing == null){
+			response.setStatus(400);
+		}
+		
 		LinkedList<BrandDto> brandList = new LinkedList<BrandDto>();
 		
 		try {
