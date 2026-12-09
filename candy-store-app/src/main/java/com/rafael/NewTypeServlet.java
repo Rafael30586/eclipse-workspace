@@ -39,7 +39,7 @@ public class NewTypeServlet extends HttpServlet {
 			return;
 		}
 		
-		String statement = "INSERT INTO categorization(type_name) VALUES(?)";
+		String statement = "INSERT INTO categorization(type_name, standing) VALUES(?,?)";
 		
 		ServletContext context = request.getServletContext();
 		
@@ -48,6 +48,7 @@ public class NewTypeServlet extends HttpServlet {
 		try {
 			PreparedStatement preparedStatement = connection.prepareStatement(statement);
 			preparedStatement.setString(1, typeName);
+			preparedStatement.setBoolean(2, true);
 			preparedStatement.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();

@@ -42,7 +42,7 @@ public class NewBrandServlet extends HttpServlet {
 			return;
 		}
 		
-		String insertNewBrandString = "INSERT INTO brands(brand_name) VALUES(?)";
+		String insertNewBrandString = "INSERT INTO brands(brand_name, standing) VALUES(?,?)";
 		
 		ServletContext context = request.getServletContext();
 		
@@ -54,6 +54,7 @@ public class NewBrandServlet extends HttpServlet {
 			
 			PreparedStatement insertNewBrandStatement = connection.prepareStatement(insertNewBrandString);
 			insertNewBrandStatement.setString(1,brandName);
+			insertNewBrandStatement.setBoolean(2, true);
 			insertNewBrandStatement.executeUpdate();
 			
 			connection.commit();
@@ -72,6 +73,7 @@ public class NewBrandServlet extends HttpServlet {
 	            "Access-Control-Allow-Methods",
 	            "GET, POST, PUT, DELETE, OPTIONS"
 	        );
+		
 		
 		Integer definitive = Integer.valueOf(request.getParameter("definitive"));
 		Long brandId = Long.valueOf(request.getParameter("brand-id"));
@@ -116,18 +118,30 @@ public class NewBrandServlet extends HttpServlet {
 		
 		Long brandId = Long.valueOf(request.getParameter("brand-id"));
 		String newName = request.getParameter("new-name");
+		Boolean recoverBrand = Boolean.valueOf(request.getParameter("recover-brand"));
 		
 		ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
 		
-		String editBrandString = "UPDATE brands SET brand_name = ? WHERE id = ?";
+		String editBrandString = "";
+		
+		if(!recoverBrand) {
+			editBrandString = "UPDATE brands SET brand_name = ? WHERE id = ?";
+		}else {
+			editBrandString = "UPDATE brands SET standing = True WHERE id = ?";
+		}
 		
 		try {
 			PreparedStatement preparedStatement = connection.prepareStatement(editBrandString);
 			connection.setAutoCommit(true);
 			
-			preparedStatement.setString(1, newName);
-			preparedStatement.setLong(2, brandId);
+			if(!recoverBrand) {
+				preparedStatement.setString(1, newName);
+				preparedStatement.setLong(2, brandId);
+			}else {
+				preparedStatement.setLong(1, brandId);
+			}
+			
 			preparedStatement.executeUpdate();
 		} catch (SQLException e) {
 			
@@ -145,7 +159,7 @@ public class NewBrandServlet extends HttpServlet {
 	            "Access-Control-Allow-Methods",
 	            "GET, POST, PUT, DELETE, OPTIONS"
 	        );
-		doPut(request,response);
+		response.setStatus(HttpServletResponse.SC_OK);
 	}
 
 }
