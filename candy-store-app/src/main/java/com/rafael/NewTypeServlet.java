@@ -97,5 +97,63 @@ public class NewTypeServlet extends HttpServlet {
 		}
 		
 	}
+	
+	public void doPut(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		
+		Long typeId = Long.valueOf(request.getParameter("product-type-id"));
+		String newName = request.getParameter("new-name");
+		Boolean recoverType = Boolean.valueOf(request.getParameter("recover-type"));
+		
+		ServletContext context = request.getServletContext();
+		Connection connection = (Connection)context.getAttribute("dbConnection");
+		
+		String editTypeString = "";
+		
+		if(!recoverType) {
+			editTypeString = "UPDATE categorization SET type_name = ? WHERE type_id = ?";
+		}else {
+			editTypeString = "UPDATE categorization SET standing = True WHERE type_id = ?";
+		}
+		
+		try {
+			PreparedStatement preparedStatement = connection.prepareStatement(editTypeString);
+			connection.setAutoCommit(true);
+			
+			if(!recoverType) {
+				preparedStatement.setString(1, newName);
+				preparedStatement.setLong(2, typeId);
+			}else {
+				preparedStatement.setLong(1, typeId);
+			}
+			
+			preparedStatement.executeUpdate();
+		} catch (SQLException e) {
+			
+			e.printStackTrace();
+		}
+		
+		
+	}
+	
+	public void doOptions(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		response.setStatus(HttpServletResponse.SC_OK);
+	}
+
 
 }
