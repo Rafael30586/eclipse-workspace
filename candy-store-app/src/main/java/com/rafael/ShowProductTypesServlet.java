@@ -34,17 +34,40 @@ public class ShowProductTypesServlet extends HttpServlet {
 	            "GET, POST, PUT, DELETE, OPTIONS"
 	        );
 		
+		String nameFragment = request.getParameter("name-fragment");
 		
 		ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
 		
-		String getAllProductTypesString = "SELECT * FROM categorization";
+		// String getAllProductTypesString = "SELECT * FROM categorization";
+		
+		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		String getAllTypesString = "";
+		
+		if(standing) {
+			if(nameFragment==null) {
+				getAllTypesString = "SELECT * FROM categorization WHERE standing = True";
+			}
+			if(nameFragment!=null) {
+				getAllTypesString = "SELECT * FROM categorization WHERE standing = True AND type_name LIKE ?";
+			}
+			
+		}else if(!standing) {
+			getAllTypesString = "SELECT * FROM categorization WHERE standing = False";
+		}else if(standing == null){
+			response.setStatus(400);
+		}
+		
+		
 		LinkedList<ProductTypeDto> productTypesList = new LinkedList<ProductTypeDto>();
 		
 		try {
 			connection.setAutoCommit(true);
 			
-			PreparedStatement preparedStatement = connection.prepareStatement(getAllProductTypesString);
+			PreparedStatement preparedStatement = connection.prepareStatement(getAllTypesString);
+			if(nameFragment!=null && standing) {
+		    	preparedStatement.setString(1, nameFragment+"%");
+		    }
 			ResultSet allProductTypesResultSet = preparedStatement.executeQuery();
 			
 			// allProductTypesResultSet.next();
