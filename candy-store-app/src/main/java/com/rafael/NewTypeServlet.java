@@ -52,6 +52,7 @@ public class NewTypeServlet extends HttpServlet {
 			preparedStatement.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();
+			response.sendError(HttpServletResponse.SC_BAD_REQUEST);
 		}
 	
 	}

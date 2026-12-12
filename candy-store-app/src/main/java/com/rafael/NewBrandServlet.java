@@ -39,6 +39,7 @@ public class NewBrandServlet extends HttpServlet {
 		String brandName = request.getParameter("brand-name");
 		
 		if(brandName.isBlank()) {
+			response.sendError(HttpServletResponse.SC_BAD_REQUEST);
 			return;
 		}
 		
@@ -58,9 +59,11 @@ public class NewBrandServlet extends HttpServlet {
 			insertNewBrandStatement.executeUpdate();
 			
 			connection.commit();
+			response.setStatus(HttpServletResponse.SC_CREATED);
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+			response.sendError(HttpServletResponse.SC_BAD_REQUEST);
 		}
 	}
 	
@@ -103,6 +106,7 @@ public class NewBrandServlet extends HttpServlet {
 			preparedStatement.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();
+			
 		}
 	}
 	
