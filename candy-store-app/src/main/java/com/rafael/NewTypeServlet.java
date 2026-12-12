@@ -67,7 +67,7 @@ public class NewTypeServlet extends HttpServlet {
 	        );
 		
 		Integer definitive = Integer.valueOf(request.getParameter("definitive"));
-		Long typeId = Long.valueOf(request.getParameter("type-id"));
+		Long typeId = Long.valueOf(request.getParameter("product-type-id"));
 		
 		if((definitive != 0 && definitive != 1) || definitive == null || typeId == null) {
 			return;
@@ -84,7 +84,7 @@ public class NewTypeServlet extends HttpServlet {
 		}
 
 		if(definitive == 1) {
-			deleteTypeString = "DELETE FROM cateforization WHERE type_id = ?";
+			deleteTypeString = "DELETE FROM categorization WHERE type_id = ?";
 		}
 		
 		try {
