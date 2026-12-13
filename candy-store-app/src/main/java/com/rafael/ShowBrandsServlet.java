@@ -40,6 +40,7 @@ public class ShowBrandsServlet extends HttpServlet {
 		// Integer standing = Integer.valueOf(request.getParameter("standing"));
 		
 		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		Boolean orderedByName = Boolean.valueOf(request.getParameter("ordered-by-name"));
 		String getAllBrandsString = "";
 		
 		if(standing) {
@@ -54,6 +55,10 @@ public class ShowBrandsServlet extends HttpServlet {
 			getAllBrandsString = "SELECT * FROM brands WHERE standing = False ORDER BY id";
 		}else if(standing == null){
 			response.setStatus(400);
+		}
+		
+		if(orderedByName && standing) {
+			getAllBrandsString = "SELECT * FROM brands WHERE standing = True ORDER BY brand_name";
 		}
 		
 		LinkedList<BrandDto> brandList = new LinkedList<BrandDto>();

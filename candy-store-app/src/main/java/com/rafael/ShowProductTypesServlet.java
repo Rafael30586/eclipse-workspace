@@ -42,6 +42,7 @@ public class ShowProductTypesServlet extends HttpServlet {
 		// String getAllProductTypesString = "SELECT * FROM categorization";
 		
 		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		Boolean oredredByName = Boolean.valueOf(request.getParameter("ordered-by-name"));
 		String getAllTypesString = "";
 		
 		if(standing) {
@@ -56,6 +57,11 @@ public class ShowProductTypesServlet extends HttpServlet {
 			getAllTypesString = "SELECT * FROM categorization WHERE standing = False ORDER BY type_id";
 		}else if(standing == null){
 			response.setStatus(400);
+		}
+		
+		if(oredredByName && standing) {
+			getAllTypesString = "SELECT * FROM categorization WHERE standing = True ORDER BY type_name";
+			
 		}
 		
 		
