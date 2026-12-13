@@ -44,14 +44,14 @@ public class ShowBrandsServlet extends HttpServlet {
 		
 		if(standing) {
 			if(nameFragment==null) {
-				getAllBrandsString = "SELECT * FROM brands WHERE standing = True";
+				getAllBrandsString = "SELECT * FROM brands WHERE standing = True ORDER BY id";
 			}
 			if(nameFragment!=null) {
-				getAllBrandsString = "SELECT * FROM brands WHERE standing = True AND brand_name LIKE ?";
+				getAllBrandsString = "SELECT * FROM brands WHERE standing = True AND brand_name LIKE ? ORDER BY id";
 			}
 			
 		}else if(!standing) {
-			getAllBrandsString = "SELECT * FROM brands WHERE standing = False";
+			getAllBrandsString = "SELECT * FROM brands WHERE standing = False ORDER BY id";
 		}else if(standing == null){
 			response.setStatus(400);
 		}

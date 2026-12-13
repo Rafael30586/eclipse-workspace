@@ -46,14 +46,14 @@ public class ShowProductTypesServlet extends HttpServlet {
 		
 		if(standing) {
 			if(nameFragment==null) {
-				getAllTypesString = "SELECT * FROM categorization WHERE standing = True";
+				getAllTypesString = "SELECT * FROM categorization WHERE standing = True ORDER BY type_id";
 			}
 			if(nameFragment!=null) {
-				getAllTypesString = "SELECT * FROM categorization WHERE standing = True AND type_name LIKE ?";
+				getAllTypesString = "SELECT * FROM categorization WHERE standing = True AND type_name LIKE ? ORDER BY type_id";
 			}
 			
 		}else if(!standing) {
-			getAllTypesString = "SELECT * FROM categorization WHERE standing = False";
+			getAllTypesString = "SELECT * FROM categorization WHERE standing = False ORDER BY type_id";
 		}else if(standing == null){
 			response.setStatus(400);
 		}

@@ -50,6 +50,7 @@ public class NewTypeServlet extends HttpServlet {
 			preparedStatement.setString(1, typeName);
 			preparedStatement.setBoolean(2, true);
 			preparedStatement.executeUpdate();
+			response.setStatus(HttpServletResponse.SC_CREATED);
 		} catch (SQLException e) {
 			e.printStackTrace();
 			response.sendError(HttpServletResponse.SC_BAD_REQUEST);
