@@ -11,6 +11,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.LinkedList;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rafael.dto.ProductDto;
 
 public class NewProductServlet extends HttpServlet {
 
@@ -21,6 +25,66 @@ public class NewProductServlet extends HttpServlet {
 
 	
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		
+		response.setHeader(
+	            "Access-Control-Allow-Origin",
+	            "*"
+	        );
+		response.setHeader(
+	            "Access-Control-Allow-Methods",
+	            "GET, POST, PUT, DELETE, OPTIONS"
+	        );
+		
+		ServletContext context = request.getServletContext();
+		Connection connection = (Connection)context.getAttribute("dbConnection");
+		
+		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		
+		String getProductsString = "";
+		
+		if(standing) {
+			getProductsString = """
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					FROM brands b JOIN products p ON b.id = p.brand_id
+					JOIN categorization c ON p.product_type_id = c.type_id
+					WHERE p.standing = True
+					""";
+		}else if(!standing) {
+			getProductsString = """
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					FROM brands b JOIN products p ON b.id = p.brand_id
+					JOIN categorization c ON p.product_type_id = c.type_id
+					WHERE p.standing = False
+					""";
+		}
+		
+		LinkedList<ProductDto> productList = new LinkedList<ProductDto>();
+		
+		try {
+			connection.setAutoCommit(true);
+			
+			PreparedStatement preparedStatement = connection.prepareStatement(getProductsString);
+			
+			ResultSet productsResultSet = preparedStatement.executeQuery();
+			
+			ProductDto productForwarder;
+			
+			while(productsResultSet.next()) {
+				productForwarder = new ProductDto(productsResultSet.getLong(1),productsResultSet.getString(2),productsResultSet.getString(3),
+						productsResultSet.getString(4), productsResultSet.getString(5), productsResultSet.getString(6));
+				productList.add(productForwarder);
+			}
+			
+            ObjectMapper mapper = new ObjectMapper();
+			
+			response.setContentType("application/json");
+			response.setCharacterEncoding("UTF-8");
+			
+			mapper.writeValue(response.getWriter(), productList);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		
 		
 	}

@@ -7,13 +7,13 @@ public class ProductDto {
 	private String brand;
 	private String type;
 	private String measurement;
-	private Long price;
+	// private Long price;
 	
 	public ProductDto() {
 		super();
 	}
 
-	public ProductDto(Long id, String name, String flavor, String brand, String type, String measurement, Long price) {
+	public ProductDto(Long id, String name, String flavor, String brand, String type, String measurement) {
 		super();
 		this.id = id;
 		this.name = name;
@@ -21,7 +21,7 @@ public class ProductDto {
 		this.brand = brand;
 		this.type = type;
 		this.measurement = measurement;
-		this.price = price;
+		//this.price = price;
 	}
 
 	public Long getId() {
@@ -71,14 +71,5 @@ public class ProductDto {
 	public void setMeasurement(String measurement) {
 		this.measurement = measurement;
 	}
-
-	public Long getPrice() {
-		return price;
-	}
-
-	public void setPrice(Long price) {
-		this.price = price;
-	}
-	
 	
 }
