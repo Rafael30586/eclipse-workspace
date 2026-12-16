@@ -39,10 +39,12 @@ public class NewProductServlet extends HttpServlet {
 		Connection connection = (Connection)context.getAttribute("dbConnection");
 		
 		Boolean standing = Boolean.valueOf(request.getParameter("standing"));
+		String criteria = request.getParameter("criteria");
+		String fragment = request.getParameter("fragment");
 		
 		String getProductsString = "";
 		
-		if(standing) {
+		if(standing && fragment == null) {
 			getProductsString = """
 					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
 					FROM brands b JOIN products p ON b.id = p.brand_id
@@ -56,6 +58,13 @@ public class NewProductServlet extends HttpServlet {
 					JOIN categorization c ON p.product_type_id = c.type_id
 					WHERE p.standing = False
 					""";
+		}else {
+			getProductsString = """
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					FROM brands b JOIN products p ON b.id = p.brand_id
+					JOIN categorization c ON p.product_type_id = c.type_id
+					WHERE p.standing AND 
+					"""+" "+criteria+" LIKE ?";
 		}
 		
 		LinkedList<ProductDto> productList = new LinkedList<ProductDto>();
@@ -64,7 +73,9 @@ public class NewProductServlet extends HttpServlet {
 			connection.setAutoCommit(true);
 			
 			PreparedStatement preparedStatement = connection.prepareStatement(getProductsString);
-			
+			if(fragment != null) {
+				preparedStatement.setString(1, fragment+"%");
+			}
 			ResultSet productsResultSet = preparedStatement.executeQuery();
 			
 			ProductDto productForwarder;
