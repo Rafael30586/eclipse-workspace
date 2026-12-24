@@ -46,24 +46,27 @@ public class NewProductServlet extends HttpServlet {
 		
 		if(standing && fragment == null) {
 			getProductsString = """
-					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement, pa.name, p.package_size 
 					FROM brands b JOIN products p ON b.id = p.brand_id
 					JOIN categorization c ON p.product_type_id = c.type_id
+					JOIN packaging pa ON p.packaging_id = pa.id
 					WHERE p.standing = True
 					""";
 		}else if(!standing) {
 			getProductsString = """
-					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement, pa.name, p.package_size  
 					FROM brands b JOIN products p ON b.id = p.brand_id
 					JOIN categorization c ON p.product_type_id = c.type_id
+					JOIN packaging pa ON p.packaging_id = pa.id
 					WHERE p.standing = False
 					""";
 		}else {
 			getProductsString = """
-					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement 
+					SELECT p.id, p.product_name, p.flavour, b.brand_name, c.type_name, p.measurement, pa.name, p.package_size  
 					FROM brands b JOIN products p ON b.id = p.brand_id
 					JOIN categorization c ON p.product_type_id = c.type_id
-					WHERE p.standing AND 
+					JOIN packaging pa ON p.packaging_id = pa.id
+					WHERE p.standing = True AND 
 					"""+" "+criteria+" LIKE ?";
 		}
 		
@@ -82,7 +85,8 @@ public class NewProductServlet extends HttpServlet {
 			
 			while(productsResultSet.next()) {
 				productForwarder = new ProductDto(productsResultSet.getLong(1),productsResultSet.getString(2),productsResultSet.getString(3),
-						productsResultSet.getString(4), productsResultSet.getString(5), productsResultSet.getString(6));
+						productsResultSet.getString(4), productsResultSet.getString(5), productsResultSet.getString(6),
+						productsResultSet.getString(7), productsResultSet.getInt(8));
 				productList.add(productForwarder);
 			}
 			
@@ -214,7 +218,7 @@ public class NewProductServlet extends HttpServlet {
 				newValue = request.getParameter("new-value");
 				preparedStatement.setString(1, newValue);
 			}else if("product_type_id".equals(field) || "brand_id".equals(field)) {
-				newLongValue = Long.valueOf(request.getParameter("new-value"));
+				newLongValue = Long.valueOf(request.getParameter("new-value")); 
 				preparedStatement.setLong(1, newLongValue);
 			}
 			preparedStatement.setLong(2, productId);
