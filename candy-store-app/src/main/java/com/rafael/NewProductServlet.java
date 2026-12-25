@@ -203,25 +203,36 @@ public class NewProductServlet extends HttpServlet {
 		
 		String field = request.getParameter("field");
 		Long productId = Long.valueOf(request.getParameter("product-id"));
+		Boolean recoverProduct = Boolean.valueOf(request.getParameter("recover-product"));
 		
 		ServletContext context = request.getServletContext();
 		Connection connection = (Connection)context.getAttribute("dbConnection");
 		
 		String updateProductString = "UPDATE products SET "+field+" = ? WHERE id = ?";
 		
+		if(recoverProduct) {
+			updateProductString = "UPDATE products SET standing = True WHERE id = ?";
+		}
+		
 		try {
 			connection.setAutoCommit(true);
 			PreparedStatement preparedStatement = connection.prepareStatement(updateProductString);
 			String newValue = "";
 			Long newLongValue = 0L;
-			if("product_name".equals(field) || "flavour".equals(field) || "measurement".equals(field)) {
-				newValue = request.getParameter("new-value");
-				preparedStatement.setString(1, newValue);
-			}else if("product_type_id".equals(field) || "brand_id".equals(field)) {
-				newLongValue = Long.valueOf(request.getParameter("new-value")); 
-				preparedStatement.setLong(1, newLongValue);
+			
+			if(recoverProduct) {
+				preparedStatement.setLong(1, productId);
+			}else {
+				if("product_name".equals(field) || "flavour".equals(field) || "measurement".equals(field)) {
+					newValue = request.getParameter("new-value");
+					preparedStatement.setString(1, newValue);
+				}else if("product_type_id".equals(field) || "brand_id".equals(field)) {
+					newLongValue = Long.valueOf(request.getParameter("new-value")); 
+					preparedStatement.setLong(1, newLongValue);
+				}
+				preparedStatement.setLong(2, productId);
 			}
-			preparedStatement.setLong(2, productId);
+			
 			preparedStatement.executeUpdate();
 		} catch (SQLException e) {
 			response.sendError(HttpServletResponse.SC_BAD_REQUEST);
